@@ -67,8 +67,10 @@ class ReplyParameters:
     Describes reply parameters for messages.
     
     API 9.6: added poll_option_id field.
+    API 10.2: added ephemeral_message_id field; message_id is optional
+    if ephemeral_message_id is present.
     """
-    message_id: int
+    message_id: Optional[int] = None
     chat_id: Optional[Union[int, str]] = None
     allow_sending_without_reply: Optional[bool] = None
     quote: Optional[str] = None
@@ -79,11 +81,12 @@ class ReplyParameters:
     referrer: Optional[str] = None
     direct_reply_info: Optional[str] = None  # API 9.6
     poll_option_id: Optional[str] = None  # API 9.6 - reply to specific poll option
+    ephemeral_message_id: Optional[int] = None  # API 10.2 - reply to ephemeral messages
 
     @classmethod
     def from_dict(cls, data: Dict) -> 'ReplyParameters':
         return cls(
-            message_id=data['message_id'],
+            message_id=data.get('message_id'),
             chat_id=data.get('chat_id'),
             allow_sending_without_reply=data.get('allow_sending_without_reply'),
             quote=data.get('quote'),
@@ -93,11 +96,14 @@ class ReplyParameters:
             bot_username=data.get('bot_username'),
             referrer=data.get('referrer'),
             direct_reply_info=data.get('direct_reply_info'),
-            poll_option_id=data.get('poll_option_id')
+            poll_option_id=data.get('poll_option_id'),
+            ephemeral_message_id=data.get('ephemeral_message_id')
         )
 
     def to_dict(self) -> Dict:
-        data = {'message_id': self.message_id}
+        data = {}
+        if self.message_id is not None:
+            data['message_id'] = self.message_id
         if self.chat_id is not None:
             data['chat_id'] = self.chat_id
         if self.allow_sending_without_reply is not None:
@@ -118,6 +124,8 @@ class ReplyParameters:
             data['direct_reply_info'] = self.direct_reply_info
         if self.poll_option_id is not None:
             data['poll_option_id'] = self.poll_option_id
+        if self.ephemeral_message_id is not None:
+            data['ephemeral_message_id'] = self.ephemeral_message_id
         return data
 
 
@@ -193,6 +201,18 @@ class Message:
     poll_option_deleted: Optional['PollOptionDeleted'] = None
     reply_to_poll_option_id: Optional[int] = None
     paid_media: Optional['PaidMediaInfo'] = None
+    # API 10.0
+    live_photo: Optional['LivePhoto'] = None
+    guest_bot_caller_user: Optional['User'] = None
+    guest_bot_caller_chat: Optional['Chat'] = None
+    guest_query_id: Optional[str] = None
+    # API 10.1
+    rich_message: Optional['RichMessage'] = None
+    # API 10.2
+    receiver_user: Optional['User'] = None  # Ephemeral messages - the user who receives the message
+    ephemeral_message_id: Optional[int] = None  # Ephemeral messages - unique identifier of the ephemeral message
+    community_chat_added: Optional['CommunityChatAdded'] = None
+    community_chat_removed: Optional['CommunityChatRemoved'] = None
 
     @classmethod
     def from_dict(cls, data: Dict) -> 'Message':
@@ -209,8 +229,10 @@ class Message:
         )
         from .web_app import WebAppData
         from .new_types import (
-            ManagedBotCreated, PollOptionAdded, PollOptionDeleted, PaidMediaInfo
+            ManagedBotCreated, PollOptionAdded, PollOptionDeleted, PaidMediaInfo, LivePhoto,
+            CommunityChatAdded, CommunityChatRemoved
         )
+        from .rich_messages import RichMessage
 
         return cls(
             message_id=data['message_id'],
@@ -289,5 +311,17 @@ class Message:
             poll_option_added=PollOptionAdded.from_dict(data['poll_option_added']) if 'poll_option_added' in data else None,
             poll_option_deleted=PollOptionDeleted.from_dict(data['poll_option_deleted']) if 'poll_option_deleted' in data else None,
             reply_to_poll_option_id=data.get('reply_to_poll_option_id'),
-            paid_media=PaidMediaInfo.from_dict(data['paid_media']) if 'paid_media' in data else None
+            paid_media=PaidMediaInfo.from_dict(data['paid_media']) if 'paid_media' in data else None,
+            # API 10.0
+            live_photo=LivePhoto.from_dict(data['live_photo']) if 'live_photo' in data else None,
+            guest_bot_caller_user=User.from_dict(data['guest_bot_caller_user']) if 'guest_bot_caller_user' in data else None,
+            guest_bot_caller_chat=Chat.from_dict(data['guest_bot_caller_chat']) if 'guest_bot_caller_chat' in data else None,
+            guest_query_id=data.get('guest_query_id'),
+            # API 10.1
+            rich_message=RichMessage.from_dict(data['rich_message']) if 'rich_message' in data else None,
+            # API 10.2
+            receiver_user=User.from_dict(data['receiver_user']) if 'receiver_user' in data else None,
+            ephemeral_message_id=data.get('ephemeral_message_id'),
+            community_chat_added=CommunityChatAdded.from_dict(data['community_chat_added']) if 'community_chat_added' in data else None,
+            community_chat_removed=CommunityChatRemoved.from_dict(data['community_chat_removed']) if 'community_chat_removed' in data else None
         )

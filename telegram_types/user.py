@@ -16,6 +16,12 @@ class User:
     supports_inline_queries: Optional[bool] = None
     # API 9.6
     can_manage_bots: Optional[bool] = None
+    # API 9.3 - topics in private chats
+    has_topics_enabled: Optional[bool] = None
+    # API 10.0
+    supports_guest_queries: Optional[bool] = None
+    # API 10.1
+    supports_join_request_queries: Optional[bool] = None
 
     @classmethod
     def from_dict(cls, data: Dict) -> 'User':
@@ -29,7 +35,10 @@ class User:
             can_join_groups=data.get('can_join_groups'),
             can_read_all_group_messages=data.get('can_read_all_group_messages'),
             supports_inline_queries=data.get('supports_inline_queries'),
-            can_manage_bots=data.get('can_manage_bots')
+            can_manage_bots=data.get('can_manage_bots'),
+            has_topics_enabled=data.get('has_topics_enabled'),
+            supports_guest_queries=data.get('supports_guest_queries'),
+            supports_join_request_queries=data.get('supports_join_request_queries')
         )
 
 
@@ -62,6 +71,7 @@ class ChatPermissions:
     can_change_info: Optional[bool] = None
     can_invite_users: Optional[bool] = None
     can_pin_messages: Optional[bool] = None
+    can_react_to_messages: Optional[bool] = None
 
     @classmethod
     def from_dict(cls, data: Dict) -> 'ChatPermissions':
@@ -73,7 +83,8 @@ class ChatPermissions:
             can_add_web_page_previews=data.get('can_add_web_page_previews'),
             can_change_info=data.get('can_change_info'),
             can_invite_users=data.get('can_invite_users'),
-            can_pin_messages=data.get('can_pin_messages')
+            can_pin_messages=data.get('can_pin_messages'),
+            can_react_to_messages=data.get('can_react_to_messages')
         )
 
 

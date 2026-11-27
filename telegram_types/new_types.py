@@ -4,6 +4,8 @@ Additional Telegram Bot API types for API 9.5+
 from dataclasses import dataclass
 from typing import Optional, List, Dict, Any, Union
 
+from .user import User
+
 
 # ==================== Bot Commands ====================
 
@@ -12,13 +14,22 @@ class BotCommand:
     """Represents a bot command."""
     command: str  # 1-32 chars, lowercase, no @ for default
     description: str  # 1-256 chars
+    # API 10.2 - marks the command as ephemeral (visible only to a specific user and the bot)
+    is_ephemeral: Optional[bool] = None
     
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'BotCommand':
         return cls(
             command=data['command'],
-            description=data['description']
+            description=data['description'],
+            is_ephemeral=data.get('is_ephemeral')
         )
+
+    def to_dict(self) -> Dict[str, Any]:
+        data = {'command': self.command, 'description': self.description}
+        if self.is_ephemeral is not None:
+            data['is_ephemeral'] = self.is_ephemeral
+        return data
 
 
 @dataclass
@@ -196,6 +207,8 @@ class ForumTopic:
     name: str
     icon_color: Optional[int] = None
     icon_custom_emoji_id: Optional[str] = None
+    # API 9.3
+    is_name_implicit: Optional[bool] = None
     
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'ForumTopic':
@@ -203,7 +216,8 @@ class ForumTopic:
             message_thread_id=data['message_thread_id'],
             name=data['name'],
             icon_color=data.get('icon_color'),
-            icon_custom_emoji_id=data.get('icon_custom_emoji_id')
+            icon_custom_emoji_id=data.get('icon_custom_emoji_id'),
+            is_name_implicit=data.get('is_name_implicit')
         )
 
 
@@ -213,13 +227,16 @@ class ForumTopicCreated:
     name: str
     icon_color: int
     icon_custom_emoji_id: Optional[str] = None
+    # API 9.3
+    is_name_implicit: Optional[bool] = None
     
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> 'ForumTopicCreated':
         return cls(
             name=data['name'],
             icon_color=data['icon_color'],
-            icon_custom_emoji_id=data.get('icon_custom_emoji_id')
+            icon_custom_emoji_id=data.get('icon_custom_emoji_id'),
+            is_name_implicit=data.get('is_name_implicit')
         )
 
 
@@ -524,6 +541,36 @@ class Gift:
             star_count=data['star_count'],
             total_count=data.get('total_count'),
             remaining_count=data.get('remaining_count')
+        )
+
+
+@dataclass
+class GiftBackground:
+    """Gift background for paid star gifts (API 9.3)."""
+    id: str
+    sticker: Sticker
+    wallpaper: Optional['GiftWallpaper'] = None
+    
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> 'GiftBackground':
+        return cls(
+            id=data['id'],
+            sticker=Sticker.from_dict(data['sticker']),
+            wallpaper=GiftWallpaper.from_dict(data['wallpaper']) if data.get('wallpaper') else None
+        )
+
+
+@dataclass
+class GiftWallpaper:
+    """Gift wallpaper (API 9.3)."""
+    id: str
+    sticker: Sticker
+    
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> 'GiftWallpaper':
+        return cls(
+            id=data['id'],
+            sticker=Sticker.from_dict(data['sticker'])
         )
 
 
@@ -901,6 +948,7 @@ class ChatPermissions:
     can_invite_users: Optional[bool] = None
     can_pin_messages: Optional[bool] = None
     can_manage_topics: Optional[bool] = None
+    can_react_to_messages: Optional[bool] = None  # API 10.0
 
     def to_dict(self) -> Dict[str, Any]:
         data = {}
@@ -931,7 +979,8 @@ class ChatPermissions:
             can_change_info=True,
             can_invite_users=True,
             can_pin_messages=True,
-            can_manage_topics=True
+            can_manage_topics=True,
+            can_react_to_messages=True
         )
 
     @classmethod
@@ -951,7 +1000,8 @@ class ChatPermissions:
             can_change_info=False,
             can_invite_users=False,
             can_pin_messages=False,
-            can_manage_topics=False
+            can_manage_topics=False,
+            can_react_to_messages=False
         )
 
 
@@ -1023,4 +1073,411 @@ class ChatAdministratorRights:
             can_edit_messages=True,
             can_pin_messages=True,
             can_manage_topics=True
+        )
+
+
+# ==================== API 10.0: Guest Mode ====================
+
+@dataclass
+class SentGuestMessage:
+    """Contains information about a message that was sent as a guest."""
+    id: int
+    send_date: Optional[int] = None
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> 'SentGuestMessage':
+        return cls(
+            id=data.get('id', 0),
+            send_date=data.get('send_date')
+        )
+
+
+# ==================== API 10.0: Poll Media ====================
+
+@dataclass
+class Link:
+    """Describes a link that can be attached to poll media (API 10.1)."""
+    url: str
+    display_text: Optional[str] = None
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> 'Link':
+        return cls(
+            url=data.get('url', ''),
+            display_text=data.get('display_text')
+        )
+
+    def to_dict(self) -> Dict[str, Any]:
+        data = {'url': self.url}
+        if self.display_text is not None:
+            data['display_text'] = self.display_text
+        return data
+
+
+@dataclass
+class PollMedia:
+    """Describes the media in a poll."""
+    type: str
+    data: Optional[str] = None
+    mime_type: Optional[str] = None
+    thumbnail: Optional[Any] = None
+    # API 10.1
+    link: Optional[Link] = None
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> 'PollMedia':
+        return cls(
+            type=data.get('type', ''),
+            data=data.get('data'),
+            mime_type=data.get('mime_type'),
+            thumbnail=data.get('thumbnail'),
+            link=Link.from_dict(data['link']) if 'link' in data else None
+        )
+
+
+@dataclass
+class InputMediaLink:
+    """Represents a link to be added to a poll option (API 10.1)."""
+    url: str
+    display_text: Optional[str] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        data = {'url': self.url}
+        if self.display_text is not None:
+            data['display_text'] = self.display_text
+        return data
+
+
+@dataclass
+class InputPollMedia:
+    """Represents a media to be added to a poll."""
+    type: str
+    media: Union[str, Any]
+    thumbnail: Optional[Union[str, Any]] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        data = {'type': self.type, 'media': self.media}
+        if self.thumbnail:
+            data['thumbnail'] = self.thumbnail
+        return data
+
+
+@dataclass
+class InputPollOptionMedia:
+    """Represents a media to be added to a poll option."""
+    type: str
+    media: Union[str, Any]
+    thumbnail: Optional[Union[str, Any]] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        data = {'type': self.type, 'media': self.media}
+        if self.thumbnail:
+            data['thumbnail'] = self.thumbnail
+        return data
+
+
+@dataclass
+class InputPollOption:
+    """Represents an option for a poll."""
+    text: str
+    text_parse_mode: Optional[str] = None
+    text_entities: Optional[List[Any]] = None
+    media: Optional[InputPollOptionMedia] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        data = {'text': self.text}
+        if self.text_parse_mode:
+            data['text_parse_mode'] = self.text_parse_mode
+        if self.text_entities:
+            data['text_entities'] = self.text_entities
+        if self.media:
+            data['media'] = self.media.to_dict() if hasattr(self.media, 'to_dict') else self.media
+        return data
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> 'InputPollOption':
+        return cls(
+            text=data.get('text', ''),
+            text_parse_mode=data.get('text_parse_mode'),
+            text_entities=data.get('text_entities'),
+            media=InputPollOptionMedia.from_dict(data['media']) if data.get('media') else None
+        )
+
+
+# ==================== API 10.0: Live Photos ====================
+
+@dataclass
+class LivePhoto:
+    """Represents a photo with a short video (live photo)."""
+    file_id: str
+    file_unique_id: str
+    width: int
+    height: int
+    file_size: Optional[int] = None
+    file_path: Optional[str] = None
+    thumbnail: Optional[Any] = None
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> 'LivePhoto':
+        return cls(
+            file_id=data.get('file_id', ''),
+            file_unique_id=data.get('file_unique_id', ''),
+            width=data.get('width', 0),
+            height=data.get('height', 0),
+            file_size=data.get('file_size'),
+            file_path=data.get('file_path'),
+            thumbnail=data.get('thumbnail')
+        )
+
+
+@dataclass
+class InputMediaLivePhoto:
+    """Represents a live photo to be sent."""
+    type: str = 'live_photo'
+    media: Union[str, Any] = ''
+    thumbnail: Optional[Union[str, Any]] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        data = {'type': self.type, 'media': self.media}
+        if self.thumbnail:
+            data['thumbnail'] = self.thumbnail
+        return data
+
+
+@dataclass
+class InputMediaSticker:
+    """Represents a sticker to be sent."""
+    type: str = 'sticker'
+    media: Union[str, Any] = ''
+    thumbnail: Optional[Union[str, Any]] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        data = {'type': self.type, 'media': self.media}
+        if self.thumbnail:
+            data['thumbnail'] = self.thumbnail
+        return data
+
+
+@dataclass
+class InputMediaLocation:
+    """Represents a location to be sent."""
+    type: str = 'location'
+    media: Union[str, Any] = ''
+    latitude: float = 0.0
+    longitude: float = 0.0
+    horizontal_accuracy: Optional[float] = None
+    live_period: Optional[int] = None
+    heading: Optional[int] = None
+    proximity_alert_radius: Optional[int] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        data = {'type': self.type, 'media': self.media, 'latitude': self.latitude, 'longitude': self.longitude}
+        if self.horizontal_accuracy is not None:
+            data['horizontal_accuracy'] = self.horizontal_accuracy
+        if self.live_period is not None:
+            data['live_period'] = self.live_period
+        if self.heading is not None:
+            data['heading'] = self.heading
+        if self.proximity_alert_radius is not None:
+            data['proximity_alert_radius'] = self.proximity_alert_radius
+        return data
+
+
+@dataclass
+class InputMediaVenue:
+    """Represents a venue to be sent."""
+    type: str = 'venue'
+    media: Union[str, Any] = ''
+    latitude: float = 0.0
+    longitude: float = 0.0
+    title: str = ''
+    address: str = ''
+    foursquare_id: Optional[str] = None
+    foursquare_type: Optional[str] = None
+    google_place_id: Optional[str] = None
+    google_place_type: Optional[str] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        data = {
+            'type': self.type, 'media': self.media,
+            'latitude': self.latitude, 'longitude': self.longitude,
+            'title': self.title, 'address': self.address
+        }
+        if self.foursquare_id:
+            data['foursquare_id'] = self.foursquare_id
+        if self.foursquare_type:
+            data['foursquare_type'] = self.foursquare_type
+        if self.google_place_id:
+            data['google_place_id'] = self.google_place_id
+        if self.google_place_type:
+            data['google_place_type'] = self.google_place_type
+        return data
+
+
+@dataclass
+class PaidMediaLivePhoto:
+    """Describes a paid media with a live photo."""
+    type: str = 'live_photo'
+    live_photo: Optional[LivePhoto] = None
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> 'PaidMediaLivePhoto':
+        return cls(
+            type='live_photo',
+            live_photo=LivePhoto.from_dict(data['live_photo']) if data.get('live_photo') else None
+        )
+
+
+@dataclass
+class InputPaidMediaLivePhoto:
+    """Represents a live photo to be sent as paid media."""
+    type: str = 'live_photo'
+    media: Union[str, Any] = ''
+    thumbnail: Optional[Union[str, Any]] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        data = {'type': self.type, 'media': self.media}
+        if self.thumbnail:
+            data['thumbnail'] = self.thumbnail
+        return data
+
+
+# ==================== API 10.0: External Reply Info ====================
+
+@dataclass
+class ExternalReplyInfo:
+    """Contains information about a message that is being replied to which originated from another chat or forum topic."""
+    origin: Dict[str, Any]
+    chat: Optional[Any] = None
+    message_id: Optional[int] = None
+    link_preview_options: Optional[Any] = None
+    animation: Optional[Any] = None
+    audio: Optional[Any] = None
+    document: Optional[Any] = None
+    paid_media: Optional[Any] = None
+    photo: Optional[List[Any]] = None
+    sticker: Optional[Any] = None
+    video: Optional[Any] = None
+    video_note: Optional[Any] = None
+    voice: Optional[Any] = None
+    has_media_spoiler: Optional[bool] = None
+    contact: Optional[Any] = None
+    dice: Optional[Any] = None
+    game: Optional[Any] = None
+    giveaway: Optional[Any] = None
+    giveaway_winners: Optional[Any] = None
+    invoice: Optional[Any] = None
+    location: Optional[Any] = None
+    poll: Optional[Any] = None
+    venue: Optional[Any] = None
+    live_photo: Optional[LivePhoto] = None  # API 10.0
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> 'ExternalReplyInfo':
+        return cls(
+            origin=data.get('origin', {}),
+            chat=data.get('chat'),
+            message_id=data.get('message_id'),
+            link_preview_options=data.get('link_preview_options'),
+            animation=data.get('animation'),
+            audio=data.get('audio'),
+            document=data.get('document'),
+            paid_media=data.get('paid_media'),
+            photo=data.get('photo'),
+            sticker=data.get('sticker'),
+            video=data.get('video'),
+            video_note=data.get('video_note'),
+            voice=data.get('voice'),
+            has_media_spoiler=data.get('has_media_spoiler'),
+            contact=data.get('contact'),
+            dice=data.get('dice'),
+            game=data.get('game'),
+            giveaway=data.get('giveaway'),
+            giveaway_winners=data.get('giveaway_winners'),
+            invoice=data.get('invoice'),
+            location=data.get('location'),
+            poll=data.get('poll'),
+            venue=data.get('venue'),
+            live_photo=LivePhoto.from_dict(data['live_photo']) if data.get('live_photo') else None
+        )
+
+
+# ==================== API 10.0: Bot Access Settings ====================
+
+@dataclass
+class BotAccessSettings:
+    """Describes the bot's access settings."""
+    can_send_messages: bool = False
+    can_manage_chat: bool = False
+    can_join_chat: bool = False
+    can_read_all_chat_messages: bool = False
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            'can_send_messages': self.can_send_messages,
+            'can_manage_chat': self.can_manage_chat,
+            'can_join_chat': self.can_join_chat,
+            'can_read_all_chat_messages': self.can_read_all_chat_messages
+        }
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> 'BotAccessSettings':
+        return cls(**{k: v for k, v in data.items() if k in cls.__dataclass_fields__})
+
+
+# ==================== API 10.2: Communities ====================
+
+@dataclass
+class Community:
+    """Represents a community (API 10.2)."""
+    id: int
+    name: str
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> 'Community':
+        return cls(
+            id=data.get('id', 0),
+            name=data.get('name', '')
+        )
+
+
+@dataclass
+class CommunityChatAdded:
+    """Service message about a chat being added to a community (API 10.2)."""
+    community: Optional[Community] = None
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> 'CommunityChatAdded':
+        return cls(
+            community=Community.from_dict(data['community']) if data.get('community') else None
+        )
+
+
+@dataclass
+class CommunityChatRemoved:
+    """Service message about a chat being removed from a community (API 10.2)."""
+    community: Optional[Community] = None
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> 'CommunityChatRemoved':
+        return cls(
+            community=Community.from_dict(data['community']) if data.get('community') else None
+        )
+
+
+# ==================== API 10.2: Payment Subscriptions ====================
+
+@dataclass
+class BotSubscriptionUpdated:
+    """Updates about changes to a user payment subscription (API 10.2)."""
+    user: Any  # User
+    invoice_payload: str
+    state: str  # 'canceled', 'active', 'failed'
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> 'BotSubscriptionUpdated':
+        return cls(
+            user=User.from_dict(data['user']) if 'user' in data else None,
+            invoice_payload=data.get('invoice_payload', ''),
+            state=data.get('state', '')
         )

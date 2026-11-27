@@ -96,17 +96,20 @@ class PollOption:
     added_by_user: Optional[User] = None  # API 9.6
     added_by_chat: Optional[Any] = None  # API 9.6 (Chat)
     addition_date: Optional[int] = None  # API 9.6
+    media: Optional[Any] = None  # API 10.0 - PollMedia
 
     @classmethod
     def from_dict(cls, data: Dict) -> 'PollOption':
         from .user import User, Chat
+        from .new_types import PollMedia
         return cls(
             text=data['text'],
             voter_count=data['voter_count'],
             persistent_id=data.get('persistent_id'),
             added_by_user=User.from_dict(data['added_by_user']) if 'added_by_user' in data else None,
             added_by_chat=Chat.from_dict(data['added_by_chat']) if 'added_by_chat' in data else None,
-            addition_date=data.get('addition_date')
+            addition_date=data.get('addition_date'),
+            media=PollMedia.from_dict(data['media']) if 'media' in data else None
         )
 
 
@@ -134,9 +137,15 @@ class Poll:
     shuffle_options: Optional[bool] = None
     allow_adding_options: Optional[bool] = None
     hide_results_until_closes: Optional[bool] = None
+    # API 10.0
+    media: Optional[Any] = None  # PollMedia
+    explanation_media: Optional[Any] = None  # PollMedia
+    members_only: Optional[bool] = None
+    country_codes: Optional[List[str]] = None
 
     @classmethod
     def from_dict(cls, data: Dict) -> 'Poll':
+        from .new_types import PollMedia
         return cls(
             id=data['id'],
             question=data['question'],
@@ -159,7 +168,11 @@ class Poll:
                                   data['description_entities']] if 'description_entities' in data else None,
             shuffle_options=data.get('shuffle_options'),
             allow_adding_options=data.get('allow_adding_options'),
-            hide_results_until_closes=data.get('hide_results_until_closes')
+            hide_results_until_closes=data.get('hide_results_until_closes'),
+            media=PollMedia.from_dict(data['media']) if 'media' in data else None,
+            explanation_media=PollMedia.from_dict(data['explanation_media']) if 'explanation_media' in data else None,
+            members_only=data.get('members_only'),
+            country_codes=data.get('country_codes')
         )
 
 

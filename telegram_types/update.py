@@ -8,6 +8,12 @@ from .misc import Poll
 from .payments import ShippingQuery, PreCheckoutQuery
 from .chat_member import ChatMemberUpdated, ChatJoinRequest
 from .poll_answer import PollAnswer
+from .new_types import (
+    MessageReactionUpdated, MessageReactionCountUpdated,
+    BusinessConnection, BusinessMessagesDeleted,
+    ManagedBotUpdated, PaidMediaInfo,
+    BotSubscriptionUpdated
+)
 
 
 @dataclass
@@ -29,12 +35,18 @@ class Update:
     chat_member: Optional[ChatMemberUpdated] = None
     chat_join_request: Optional[ChatJoinRequest] = None
     # API 9.6
-    managed_bot: Optional[Any] = None  # ManagedBotUpdated
-    message_reaction: Optional[Any] = None
-    message_reaction_count: Optional[Any] = None
+    managed_bot: Optional[ManagedBotUpdated] = None
+    message_reaction: Optional[MessageReactionUpdated] = None
+    message_reaction_count: Optional[MessageReactionCountUpdated] = None
     chat_boost: Optional[Any] = None
     removed_chat_boost: Optional[Any] = None
-    purchased_paid_media: Optional[Any] = None
+    purchased_paid_media: Optional[PaidMediaInfo] = None
+    # API 10.0
+    guest_message: Optional[Message] = None
+    business_connection: Optional[BusinessConnection] = None
+    business_messages_deleted: Optional[BusinessMessagesDeleted] = None
+    # API 10.2
+    subscription: Optional[BotSubscriptionUpdated] = None
 
     @classmethod
     def from_dict(cls, data: Dict) -> 'Update':
@@ -59,10 +71,15 @@ class Update:
             chat_join_request=ChatJoinRequest.from_dict(
                 data['chat_join_request']) if 'chat_join_request' in data else None,
             # API 9.6
-            managed_bot=data.get('managed_bot'),
-            message_reaction=data.get('message_reaction'),
-            message_reaction_count=data.get('message_reaction_count'),
+            managed_bot=ManagedBotUpdated.from_dict(data['managed_bot']) if 'managed_bot' in data else None,
+            message_reaction=MessageReactionUpdated.from_dict(data['message_reaction']) if 'message_reaction' in data else None,
+            message_reaction_count=MessageReactionCountUpdated.from_dict(data['message_reaction_count']) if 'message_reaction_count' in data else None,
             chat_boost=data.get('chat_boost'),
             removed_chat_boost=data.get('removed_chat_boost'),
-            purchased_paid_media=data.get('purchased_paid_media')
+            purchased_paid_media=PaidMediaInfo.from_dict(data['purchased_paid_media']) if 'purchased_paid_media' in data else None,
+            # API 10.0
+            guest_message=Message.from_dict(data['guest_message']) if 'guest_message' in data else None,
+            business_connection=BusinessConnection.from_dict(data['business_connection']) if 'business_connection' in data else None,
+            business_messages_deleted=BusinessMessagesDeleted.from_dict(data['business_messages_deleted']) if 'business_messages_deleted' in data else None,
+            subscription=BotSubscriptionUpdated.from_dict(data['subscription']) if 'subscription' in data else None
         )
