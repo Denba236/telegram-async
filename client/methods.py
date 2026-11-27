@@ -39,7 +39,10 @@ class TelegramMethods:
             reply_markup: Optional[Dict] = None,
             disable_web_page_preview: bool = False,
             disable_notification: bool = False,
-            reply_to_message_id: Optional[int] = None
+            reply_to_message_id: Optional[int] = None,
+            # API 10.2: Ephemeral Messages
+            receiver_user_id: Optional[int] = None,
+            callback_query_id: Optional[str] = None
     ) -> Dict:
         """Wysyła wiadomość"""
         data = {
@@ -51,6 +54,10 @@ class TelegramMethods:
             'disable_notification': disable_notification,
             'reply_to_message_id': reply_to_message_id
         }
+        if receiver_user_id is not None:
+            data['receiver_user_id'] = receiver_user_id
+        if callback_query_id is not None:
+            data['callback_query_id'] = callback_query_id
         return await self._request('sendMessage', data)
 
     async def send_photo(
@@ -61,7 +68,10 @@ class TelegramMethods:
             parse_mode: Optional[str] = None,
             reply_markup: Optional[Dict] = None,
             disable_notification: bool = False,
-            reply_to_message_id: Optional[int] = None
+            reply_to_message_id: Optional[int] = None,
+            # API 10.2: Ephemeral Messages
+            receiver_user_id: Optional[int] = None,
+            callback_query_id: Optional[str] = None
     ) -> Dict:
         """Wysyła zdjęcie"""
         data = {'chat_id': chat_id}
@@ -78,6 +88,10 @@ class TelegramMethods:
                 data['disable_notification'] = disable_notification
             if reply_to_message_id:
                 data['reply_to_message_id'] = reply_to_message_id
+            if receiver_user_id is not None:
+                data['receiver_user_id'] = receiver_user_id
+            if callback_query_id is not None:
+                data['callback_query_id'] = callback_query_id
             return await self._request('sendPhoto', data)
         else:
             files = {'photo': ('photo.jpg', photo, 'image/jpeg')}
@@ -91,6 +105,10 @@ class TelegramMethods:
                 data['disable_notification'] = str(disable_notification)
             if reply_to_message_id:
                 data['reply_to_message_id'] = str(reply_to_message_id)
+            if receiver_user_id is not None:
+                data['receiver_user_id'] = str(receiver_user_id)
+            if callback_query_id is not None:
+                data['callback_query_id'] = callback_query_id
             return await self._request('sendPhoto', data, files)
 
     async def send_document(
@@ -102,7 +120,10 @@ class TelegramMethods:
             parse_mode: Optional[str] = None,
             reply_markup: Optional[Dict] = None,
             disable_notification: bool = False,
-            reply_to_message_id: Optional[int] = None
+            reply_to_message_id: Optional[int] = None,
+            # API 10.2: Ephemeral Messages
+            receiver_user_id: Optional[int] = None,
+            callback_query_id: Optional[str] = None
     ) -> Dict:
         """Wysyła dokument"""
         data = {'chat_id': chat_id}
@@ -119,6 +140,10 @@ class TelegramMethods:
                 data['disable_notification'] = disable_notification
             if reply_to_message_id:
                 data['reply_to_message_id'] = reply_to_message_id
+            if receiver_user_id is not None:
+                data['receiver_user_id'] = receiver_user_id
+            if callback_query_id is not None:
+                data['callback_query_id'] = callback_query_id
             return await self._request('sendDocument', data)
         else:
             files = {'document': (filename or 'document.bin', document, 'application/octet-stream')}
@@ -132,6 +157,10 @@ class TelegramMethods:
                 data['disable_notification'] = str(disable_notification)
             if reply_to_message_id:
                 data['reply_to_message_id'] = str(reply_to_message_id)
+            if receiver_user_id is not None:
+                data['receiver_user_id'] = str(receiver_user_id)
+            if callback_query_id is not None:
+                data['callback_query_id'] = callback_query_id
             return await self._request('sendDocument', data, files)
 
     async def send_audio(
@@ -146,7 +175,10 @@ class TelegramMethods:
             thumb: Optional[Union[str, bytes]] = None,
             reply_markup: Optional[Dict] = None,
             disable_notification: bool = False,
-            reply_to_message_id: Optional[int] = None
+            reply_to_message_id: Optional[int] = None,
+            # API 10.2: Ephemeral Messages
+            receiver_user_id: Optional[int] = None,
+            callback_query_id: Optional[str] = None
     ) -> Dict:
         """Wysyła plik audio"""
         data = {'chat_id': chat_id}
@@ -171,6 +203,10 @@ class TelegramMethods:
                 data['disable_notification'] = disable_notification
             if reply_to_message_id:
                 data['reply_to_message_id'] = reply_to_message_id
+            if receiver_user_id is not None:
+                data['receiver_user_id'] = receiver_user_id
+            if callback_query_id is not None:
+                data['callback_query_id'] = callback_query_id
             return await self._request('sendAudio', data)
         else:
             filename = getattr(audio, 'name', 'audio.mp3') if hasattr(audio, 'name') else 'audio.mp3'
@@ -196,6 +232,10 @@ class TelegramMethods:
                 data['disable_notification'] = str(disable_notification)
             if reply_to_message_id:
                 data['reply_to_message_id'] = str(reply_to_message_id)
+            if receiver_user_id is not None:
+                data['receiver_user_id'] = str(receiver_user_id)
+            if callback_query_id is not None:
+                data['callback_query_id'] = callback_query_id
             return await self._request('sendAudio', data, files)
 
     async def send_video(
@@ -211,7 +251,10 @@ class TelegramMethods:
             supports_streaming: bool = False,
             reply_markup: Optional[Dict] = None,
             disable_notification: bool = False,
-            reply_to_message_id: Optional[int] = None
+            reply_to_message_id: Optional[int] = None,
+            # API 10.2: Ephemeral Messages
+            receiver_user_id: Optional[int] = None,
+            callback_query_id: Optional[str] = None
     ) -> Dict:
         """Wysyła wideo"""
         data = {'chat_id': chat_id}
@@ -237,6 +280,10 @@ class TelegramMethods:
                 data['disable_notification'] = disable_notification
             if reply_to_message_id:
                 data['reply_to_message_id'] = reply_to_message_id
+            if receiver_user_id is not None:
+                data['receiver_user_id'] = receiver_user_id
+            if callback_query_id is not None:
+                data['callback_query_id'] = callback_query_id
             return await self._request('sendVideo', data)
         else:
             filename = getattr(video, 'name', 'video.mp4') if hasattr(video, 'name') else 'video.mp4'
@@ -263,7 +310,117 @@ class TelegramMethods:
                 data['disable_notification'] = str(disable_notification)
             if reply_to_message_id:
                 data['reply_to_message_id'] = str(reply_to_message_id)
+            if receiver_user_id is not None:
+                data['receiver_user_id'] = str(receiver_user_id)
+            if callback_query_id is not None:
+                data['callback_query_id'] = callback_query_id
             return await self._request('sendVideo', data, files)
+
+    async def send_animation(
+            self,
+            chat_id: Union[int, str],
+            animation: Union[str, bytes],
+            duration: Optional[int] = None,
+            width: Optional[int] = None,
+            height: Optional[int] = None,
+            thumb: Optional[Union[str, bytes]] = None,
+            caption: Optional[str] = None,
+            parse_mode: Optional[str] = None,
+            reply_markup: Optional[Dict] = None,
+            disable_notification: bool = False,
+            reply_to_message_id: Optional[int] = None,
+            message_thread_id: Optional[int] = None,
+            has_spoiler: bool = False,
+            # API 10.2: Ephemeral Messages
+            receiver_user_id: Optional[int] = None,
+            callback_query_id: Optional[str] = None
+    ) -> Dict:
+        """
+        Sends an animation file (GIF or H.264/MPEG-4 AVC video without sound).
+
+        Args:
+            chat_id: Target chat ID or username
+            animation: Animation file_id, URL, or bytes
+            duration: Duration in seconds
+            width: Animation width
+            height: Animation height
+            thumb: Thumbnail (file_id, URL, or bytes)
+            caption: Media caption
+            parse_mode: Parse mode for caption
+            reply_markup: Reply markup
+            disable_notification: Send silently
+            reply_to_message_id: Reply to this message
+            message_thread_id: Thread ID for forum topics
+            has_spoiler: True if animation should be covered with a spoiler
+
+        Returns:
+            Message object
+
+        Documentation:
+            https://core.telegram.org/bots/api#sendanimation
+        """
+        data = {'chat_id': chat_id}
+
+        if isinstance(animation, str):
+            data['animation'] = animation
+            if duration:
+                data['duration'] = duration
+            if width:
+                data['width'] = width
+            if height:
+                data['height'] = height
+            if thumb:
+                data['thumb'] = thumb
+            if caption:
+                data['caption'] = caption
+            if parse_mode:
+                data['parse_mode'] = parse_mode
+            if reply_markup:
+                data['reply_markup'] = _convert_markup(reply_markup)
+            if disable_notification:
+                data['disable_notification'] = disable_notification
+            if reply_to_message_id:
+                data['reply_to_message_id'] = reply_to_message_id
+            if message_thread_id:
+                data['message_thread_id'] = message_thread_id
+            data['has_spoiler'] = has_spoiler
+            if receiver_user_id is not None:
+                data['receiver_user_id'] = receiver_user_id
+            if callback_query_id is not None:
+                data['callback_query_id'] = callback_query_id
+            return await self._request('sendAnimation', data)
+        else:
+            filename = getattr(animation, 'name', 'animation.gif') if hasattr(animation, 'name') else 'animation.gif'
+            files = {'animation': (filename, animation, 'image/gif')}
+            if duration:
+                data['duration'] = str(duration)
+            if width:
+                data['width'] = str(width)
+            if height:
+                data['height'] = str(height)
+            if thumb:
+                if isinstance(thumb, bytes):
+                    files['thumb'] = ('thumb.jpg', thumb, 'image/jpeg')
+                else:
+                    data['thumb'] = thumb
+            if caption:
+                data['caption'] = caption
+            if parse_mode:
+                data['parse_mode'] = parse_mode
+            if reply_markup:
+                data['reply_markup'] = json.dumps(_convert_markup(reply_markup))
+            if disable_notification:
+                data['disable_notification'] = str(disable_notification)
+            if reply_to_message_id:
+                data['reply_to_message_id'] = str(reply_to_message_id)
+            if message_thread_id:
+                data['message_thread_id'] = str(message_thread_id)
+            data['has_spoiler'] = str(has_spoiler)
+            if receiver_user_id is not None:
+                data['receiver_user_id'] = str(receiver_user_id)
+            if callback_query_id is not None:
+                data['callback_query_id'] = callback_query_id
+            return await self._request('sendAnimation', data, files)
 
     async def send_voice(
             self,
@@ -274,7 +431,10 @@ class TelegramMethods:
             duration: Optional[int] = None,
             reply_markup: Optional[Dict] = None,
             disable_notification: bool = False,
-            reply_to_message_id: Optional[int] = None
+            reply_to_message_id: Optional[int] = None,
+            # API 10.2: Ephemeral Messages
+            receiver_user_id: Optional[int] = None,
+            callback_query_id: Optional[str] = None
     ) -> Dict:
         """Wysyła wiadomość głosową"""
         data = {'chat_id': chat_id}
@@ -293,6 +453,10 @@ class TelegramMethods:
                 data['disable_notification'] = disable_notification
             if reply_to_message_id:
                 data['reply_to_message_id'] = reply_to_message_id
+            if receiver_user_id is not None:
+                data['receiver_user_id'] = receiver_user_id
+            if callback_query_id is not None:
+                data['callback_query_id'] = callback_query_id
             return await self._request('sendVoice', data)
         else:
             filename = getattr(voice, 'name', 'voice.ogg') if hasattr(voice, 'name') else 'voice.ogg'
@@ -309,6 +473,10 @@ class TelegramMethods:
                 data['disable_notification'] = str(disable_notification)
             if reply_to_message_id:
                 data['reply_to_message_id'] = str(reply_to_message_id)
+            if receiver_user_id is not None:
+                data['receiver_user_id'] = str(receiver_user_id)
+            if callback_query_id is not None:
+                data['callback_query_id'] = callback_query_id
             return await self._request('sendVoice', data, files)
 
     async def send_video_note(
@@ -320,7 +488,10 @@ class TelegramMethods:
             thumb: Optional[Union[str, bytes]] = None,
             reply_markup: Optional[Dict] = None,
             disable_notification: bool = False,
-            reply_to_message_id: Optional[int] = None
+            reply_to_message_id: Optional[int] = None,
+            # API 10.2: Ephemeral Messages
+            receiver_user_id: Optional[int] = None,
+            callback_query_id: Optional[str] = None
     ) -> Dict:
         """Wysyła okrągłe wideo"""
         data = {'chat_id': chat_id}
@@ -339,6 +510,10 @@ class TelegramMethods:
                 data['disable_notification'] = disable_notification
             if reply_to_message_id:
                 data['reply_to_message_id'] = reply_to_message_id
+            if receiver_user_id is not None:
+                data['receiver_user_id'] = receiver_user_id
+            if callback_query_id is not None:
+                data['callback_query_id'] = callback_query_id
             return await self._request('sendVideoNote', data)
         else:
             filename = getattr(video_note, 'name', 'video_note.mp4') if hasattr(video_note, 'name') else 'video_note.mp4'
@@ -358,6 +533,10 @@ class TelegramMethods:
                 data['disable_notification'] = str(disable_notification)
             if reply_to_message_id:
                 data['reply_to_message_id'] = str(reply_to_message_id)
+            if receiver_user_id is not None:
+                data['receiver_user_id'] = str(receiver_user_id)
+            if callback_query_id is not None:
+                data['callback_query_id'] = callback_query_id
             return await self._request('sendVideoNote', data, files)
 
     async def send_media_group(
@@ -387,7 +566,10 @@ class TelegramMethods:
             proximity_alert_radius: Optional[int] = None,
             reply_markup: Optional[Dict] = None,
             disable_notification: bool = False,
-            reply_to_message_id: Optional[int] = None
+            reply_to_message_id: Optional[int] = None,
+            # API 10.2: Ephemeral Messages
+            receiver_user_id: Optional[int] = None,
+            callback_query_id: Optional[str] = None
     ) -> Dict:
         """Wysyła lokalizację"""
         data = {
@@ -402,6 +584,10 @@ class TelegramMethods:
             'disable_notification': disable_notification,
             'reply_to_message_id': reply_to_message_id
         }
+        if receiver_user_id is not None:
+            data['receiver_user_id'] = receiver_user_id
+        if callback_query_id is not None:
+            data['callback_query_id'] = callback_query_id
         return await self._request('sendLocation', data)
 
     async def send_venue(
@@ -417,7 +603,10 @@ class TelegramMethods:
             google_place_type: Optional[str] = None,
             reply_markup: Optional[Dict] = None,
             disable_notification: bool = False,
-            reply_to_message_id: Optional[int] = None
+            reply_to_message_id: Optional[int] = None,
+            # API 10.2: Ephemeral Messages
+            receiver_user_id: Optional[int] = None,
+            callback_query_id: Optional[str] = None
     ) -> Dict:
         """Wysyła miejsce"""
         data = {
@@ -434,6 +623,10 @@ class TelegramMethods:
             'disable_notification': disable_notification,
             'reply_to_message_id': reply_to_message_id
         }
+        if receiver_user_id is not None:
+            data['receiver_user_id'] = receiver_user_id
+        if callback_query_id is not None:
+            data['callback_query_id'] = callback_query_id
         return await self._request('sendVenue', data)
 
     async def send_contact(
@@ -445,7 +638,10 @@ class TelegramMethods:
             vcard: Optional[str] = None,
             reply_markup: Optional[Dict] = None,
             disable_notification: bool = False,
-            reply_to_message_id: Optional[int] = None
+            reply_to_message_id: Optional[int] = None,
+            # API 10.2: Ephemeral Messages
+            receiver_user_id: Optional[int] = None,
+            callback_query_id: Optional[str] = None
     ) -> Dict:
         """Wysyła kontakt"""
         data = {
@@ -458,6 +654,10 @@ class TelegramMethods:
             'disable_notification': disable_notification,
             'reply_to_message_id': reply_to_message_id
         }
+        if receiver_user_id is not None:
+            data['receiver_user_id'] = receiver_user_id
+        if callback_query_id is not None:
+            data['callback_query_id'] = callback_query_id
         return await self._request('sendContact', data)
 
     async def send_poll(
@@ -485,7 +685,12 @@ class TelegramMethods:
             description_parse_mode: Optional[str] = None,
             shuffle_options: bool = False,
             allow_adding_options: bool = False,
-            hide_results_until_closes: bool = False
+            hide_results_until_closes: bool = False,
+            # API 10.0 new parameters
+            media: Optional[Dict] = None,
+            explanation_media: Optional[Dict] = None,
+            members_only: Optional[bool] = None,
+            country_codes: Optional[List[str]] = None
     ) -> Dict:
         """
         Sends a poll.
@@ -513,6 +718,10 @@ class TelegramMethods:
             shuffle_options: Randomize answer order (API 9.6)
             allow_adding_options: Allow adding new options (API 9.6)
             hide_results_until_closes: Hide results until poll closes (API 9.6)
+            media: InputPollMedia for poll (API 10.0)
+            explanation_media: InputPollMedia for quiz explanation (API 10.0)
+            members_only: Allow only members to vote (API 10.0)
+            country_codes: List of country codes for geo-restriction (API 10.0)
 
         Returns:
             Poll object as dict
@@ -559,6 +768,15 @@ class TelegramMethods:
             data['reply_to_message_id'] = reply_to_message_id
         if reply_markup:
             data['reply_markup'] = _convert_markup(reply_markup)
+        # API 10.0
+        if media:
+            data['media'] = json.dumps(media) if hasattr(media, 'to_dict') else json.dumps(media)
+        if explanation_media:
+            data['explanation_media'] = json.dumps(explanation_media) if hasattr(explanation_media, 'to_dict') else json.dumps(explanation_media)
+        if members_only is not None:
+            data['members_only'] = members_only
+        if country_codes:
+            data['country_codes'] = country_codes
 
         return await self._request('sendPoll', data)
 
@@ -632,7 +850,9 @@ class TelegramMethods:
             inline_message_id: Optional[str] = None,
             parse_mode: Optional[str] = None,
             reply_markup: Optional[Dict] = None,
-            disable_web_page_preview: bool = False
+            disable_web_page_preview: bool = False,
+            # API 10.1
+            rich_message: Optional[Union[Dict, Any]] = None
     ) -> Dict:
         """Edytuje wiadomość tekstową"""
         data = {
@@ -649,6 +869,10 @@ class TelegramMethods:
             data['inline_message_id'] = inline_message_id
         else:
             raise ValueError("Either (chat_id and message_id) or inline_message_id must be provided")
+
+        # API 10.1
+        if rich_message is not None:
+            data['rich_message'] = rich_message.to_dict() if hasattr(rich_message, 'to_dict') else rich_message
 
         return await self._request('editMessageText', data)
 
@@ -795,9 +1019,16 @@ class TelegramMethods:
         """Pobiera informacje o czacie"""
         return await self._request('getChat', {'chat_id': chat_id})
 
-    async def get_chat_administrators(self, chat_id: Union[int, str]) -> List[Dict]:
+    async def get_chat_administrators(
+            self,
+            chat_id: Union[int, str],
+            return_bots: bool = False
+    ) -> List[Dict]:
         """Pobiera listę administratorów czatu"""
-        return await self._request('getChatAdministrators', {'chat_id': chat_id})
+        data = {'chat_id': chat_id}
+        if return_bots:
+            data['return_bots'] = True
+        return await self._request('getChatAdministrators', data)
 
     async def get_chat_member_count(self, chat_id: Union[int, str]) -> int:
         """Pobiera liczbę członków czatu"""
@@ -842,12 +1073,14 @@ class TelegramMethods:
     async def send_message_draft(
             self,
             chat_id: Union[int, str],
-            message_id: Optional[int] = None,
-            inline_message_id: Optional[str] = None,
+            draft_id: int,
             text: Optional[str] = None,
             parse_mode: Optional[str] = None,
             entities: Optional[List[Dict]] = None,
-            streaming_mode: Optional[str] = None
+            message_thread_id: Optional[int] = None,
+            reply_markup: Optional[Dict] = None,
+            link_preview_options: Optional[Dict] = None,
+            reply_parameters: Optional[Dict] = None
     ) -> bool:
         """
         Wysyła szkic wiadomości do czatu - pozwala na strumieniowe przesyłanie
@@ -858,12 +1091,14 @@ class TelegramMethods:
         
         Args:
             chat_id: Identifier czatu lub nazwa użytkownika
-            message_id: ID wiadomości do edycji (opcjonalne)
-            inline_message_id: ID wiadomości inline (opcjonalne)
-            text: Tekst szkicu wiadomości
+            draft_id: Unikalny identyfikator szkicu (musi byc niezerowy, ten sam ID = ta sama wiadomosc)
+            text: Tekst szkicu wiadomości (API 10.0: może być pusty)
             parse_mode: Tryb parsowania (Markdown, MarkdownV2, HTML)
             entities: Lista encji formatowania tekstu
-            streaming_mode: Tryb strumieniowania: 'partial', 'block', lub 'progress' (domyślnie 'partial')
+            message_thread_id: ID watku wiadomosci (dla forum)
+            reply_markup: Markup dla przyciskow
+            link_preview_options: Opcje link preview
+            reply_parameters: Parametry odpowiedzi
         
         Returns:
             True po sukcesie
@@ -873,14 +1108,15 @@ class TelegramMethods:
         """
         data = {
             'chat_id': chat_id,
-            'message_id': message_id,
-            'inline_message_id': inline_message_id,
+            'draft_id': draft_id,
             'text': text,
             'parse_mode': parse_mode,
             'entities': entities,
-            'streaming_mode': streaming_mode
+            'message_thread_id': message_thread_id,
+            'reply_markup': reply_markup,
+            'link_preview_options': link_preview_options,
+            'reply_parameters': reply_parameters
         }
-        # Usuń None values
         data = {k: v for k, v in data.items() if v is not None}
         return await self._request('sendMessageDraft', data)
 
@@ -1841,7 +2077,10 @@ class TelegramMethods:
             emoji: Optional[str] = None,
             disable_notification: bool = False,
             reply_to_message_id: Optional[int] = None,
-            reply_markup: Optional[Dict] = None
+            reply_markup: Optional[Dict] = None,
+            # API 10.2: Ephemeral Messages
+            receiver_user_id: Optional[int] = None,
+            callback_query_id: Optional[str] = None
     ) -> Dict:
         """
         Sends a sticker.
@@ -1853,6 +2092,8 @@ class TelegramMethods:
             disable_notification: Silent send
             reply_to_message_id: Reply to message ID
             reply_markup: Reply markup
+            receiver_user_id: For outgoing ephemeral messages (API 10.2)
+            callback_query_id: Identifier of the callback query which triggered the message (API 10.2)
             
         Returns:
             Message object
@@ -1868,6 +2109,10 @@ class TelegramMethods:
             'reply_to_message_id': reply_to_message_id,
             'reply_markup': _convert_markup(reply_markup)
         }
+        if receiver_user_id is not None:
+            data['receiver_user_id'] = receiver_user_id
+        if callback_query_id is not None:
+            data['callback_query_id'] = callback_query_id
         data = {k: v for k, v in data.items() if v is not None}
         
         # Handle file upload
@@ -2133,6 +2378,140 @@ class TelegramMethods:
 
     # ==================== Business API ====================
 
+    async def edit_business_intro(
+            self,
+            business_connection_id: str,
+            title: Optional[str] = None,
+            message: Optional[str] = None,
+            sticker: Optional[Dict[str, Any]] = None
+    ) -> bool:
+        """
+        Edits the business intro for a business account.
+
+        Args:
+            business_connection_id: Business connection ID
+            title: Intro title (0-128 chars)
+            message: Intro message (0-512 chars)
+            sticker: Sticker object for intro
+
+        Returns:
+            True on success
+
+        Documentation:
+            https://core.telegram.org/bots/api#editbusinessintro
+        """
+        data = {'business_connection_id': business_connection_id}
+        if title is not None:
+            data['title'] = title
+        if message is not None:
+            data['message'] = message
+        if sticker:
+            if hasattr(sticker, 'to_dict'):
+                sticker = sticker.to_dict()
+            data['sticker'] = sticker
+        return await self._request('editBusinessIntro', data)
+
+    async def edit_business_location(
+            self,
+            business_connection_id: str,
+            address: Optional[str] = None,
+            latitude: Optional[float] = None,
+            longitude: Optional[float] = None
+    ) -> bool:
+        """
+        Edits the business location for a business account.
+
+        Args:
+            business_connection_id: Business connection ID
+            address: New address
+            latitude: Latitude for geolocation
+            longitude: Longitude for geolocation
+
+        Returns:
+            True on success
+
+        Documentation:
+            https://core.telegram.org/bots/api#editbusinesslocation
+        """
+        data = {'business_connection_id': business_connection_id}
+        if address is not None:
+            data['address'] = address
+        if latitude is not None:
+            data['latitude'] = latitude
+        if longitude is not None:
+            data['longitude'] = longitude
+        return await self._request('editBusinessLocation', data)
+
+    async def edit_business_about(
+            self,
+            business_connection_id: str,
+            about: Optional[str] = None
+    ) -> bool:
+        """
+        Edits the business about text for a business account.
+
+        Args:
+            business_connection_id: Business connection ID
+            about: New about text (0-512 chars)
+
+        Returns:
+            True on success
+
+        Documentation:
+            https://core.telegram.org/bots/api#editbusinessabout
+        """
+        data = {'business_connection_id': business_connection_id}
+        if about is not None:
+            data['about'] = about
+        return await self._request('editBusinessAbout', data)
+
+    async def edit_business_hours(
+            self,
+            business_connection_id: str,
+            timezone: Optional[str] = None,
+            opening_hours: Optional[List[Dict[str, Any]]] = None
+    ) -> bool:
+        """
+        Edits the business opening hours for a business account.
+
+        Args:
+            business_connection_id: Business connection ID
+            timezone: IANA timezone
+            opening_hours: List of opening hours objects
+
+        Returns:
+            True on success
+
+        Documentation:
+            https://core.telegram.org/bots/api#editbusinesshours
+        """
+        data = {'business_connection_id': business_connection_id}
+        if timezone is not None:
+            data['timezone'] = timezone
+        if opening_hours:
+            data['opening_hours'] = opening_hours
+        return await self._request('editBusinessHours', data)
+
+    async def close_business_connection(
+            self,
+            business_connection_id: str
+    ) -> bool:
+        """
+        Closes a business connection.
+
+        Args:
+            business_connection_id: Business connection ID
+
+        Returns:
+            True on success
+
+        Documentation:
+            https://core.telegram.org/bots/api#closebusinessconnection
+        """
+        return await self._request('closeBusinessConnection', {
+            'business_connection_id': business_connection_id
+        })
+
     async def get_business_connection(self, business_connection_id: str) -> Dict:
         """
         Gets business connection info.
@@ -2387,7 +2766,44 @@ class TelegramMethods:
             button = button.to_dict()
         return await self._request('savePreparedKeyboardButton', button)
 
-    # ==================== MISSING Methods from Earlier APIs ====================
+    # ==================== Forward & Copy Messages ====================
+
+    async def forward_message(
+            self,
+            chat_id: Union[int, str],
+            from_chat_id: Union[int, str],
+            message_id: int,
+            disable_notification: bool = False,
+            protect_content: bool = False,
+            message_thread_id: Optional[int] = None
+    ) -> Dict:
+        """
+        Forwards a message.
+
+        Args:
+            chat_id: Target chat ID or username
+            from_chat_id: Source chat ID or username
+            message_id: Message ID to forward
+            disable_notification: Send silently
+            protect_content: Protect forwarded content
+            message_thread_id: Thread ID for forum topics
+
+        Returns:
+            Message object
+
+        Documentation:
+            https://core.telegram.org/bots/api#forwardmessage
+        """
+        data = {
+            'chat_id': chat_id,
+            'from_chat_id': from_chat_id,
+            'message_id': message_id,
+            'disable_notification': disable_notification,
+            'protect_content': protect_content
+        }
+        if message_thread_id:
+            data['message_thread_id'] = message_thread_id
+        return await self._request('forwardMessage', data)
 
     async def copy_message(
             self,
@@ -2735,6 +3151,149 @@ class TelegramMethods:
             'sender_chat_id': sender_chat_id
         })
 
+    async def restrict_chat_member(
+            self,
+            chat_id: Union[int, str],
+            user_id: int,
+            permissions: Union[Dict, Any],
+            until_date: Optional[int] = None,
+            use_independent_chat_permissions: bool = False
+    ) -> bool:
+        """
+        Restricts a user in a supergroup.
+
+        Args:
+            chat_id: Target chat ID
+            user_id: User ID to restrict
+            permissions: ChatPermissions object or dict
+            until_date: Date when restrictions expire (Unix timestamp)
+            use_independent_chat_permissions: Allow independent permissions
+
+        Returns:
+            True on success
+
+        Documentation:
+            https://core.telegram.org/bots/api#restrictchatmember
+        """
+        if hasattr(permissions, 'to_dict'):
+            permissions = permissions.to_dict()
+        data = {
+            'chat_id': chat_id,
+            'user_id': user_id,
+            'permissions': permissions,
+            'use_independent_chat_permissions': use_independent_chat_permissions
+        }
+        if until_date:
+            data['until_date'] = until_date
+        return await self._request('restrictChatMember', data)
+
+    async def set_chat_administrator_custom_title(
+            self,
+            chat_id: Union[int, str],
+            user_id: int,
+            custom_title: str
+    ) -> bool:
+        """
+        Sets a custom title for an administrator in a supergroup.
+
+        Args:
+            chat_id: Target chat ID
+            user_id: User ID
+            custom_title: Custom title (0-16 chars)
+
+        Returns:
+            True on success
+
+        Documentation:
+            https://core.telegram.org/bots/api#setchatadministratorcustomtitle
+        """
+        data = {
+            'chat_id': chat_id,
+            'user_id': user_id,
+            'custom_title': custom_title
+        }
+        return await self._request('setChatAdministratorCustomTitle', data)
+
+    async def set_chat_description(
+            self,
+            chat_id: Union[int, str],
+            description: Optional[str] = None
+    ) -> bool:
+        """
+        Sets the description of a chat.
+
+        Args:
+            chat_id: Target chat ID
+            description: New description (0-255 chars)
+
+        Returns:
+            True on success
+
+        Documentation:
+            https://core.telegram.org/bots/api#setchatdescription
+        """
+        data = {'chat_id': chat_id}
+        if description is not None:
+            data['description'] = description
+        return await self._request('setChatDescription', data)
+
+    async def delete_chat_photo(
+            self,
+            chat_id: Union[int, str]
+    ) -> bool:
+        """
+        Deletes a chat photo.
+
+        Args:
+            chat_id: Target chat ID
+
+        Returns:
+            True on success
+
+        Documentation:
+            https://core.telegram.org/bots/api#deletechatphoto
+        """
+        return await self._request('deleteChatPhoto', {'chat_id': chat_id})
+
+    async def export_chat_invite_link(
+            self,
+            chat_id: Union[int, str]
+    ) -> str:
+        """
+        Exports an invite link for a chat.
+
+        Args:
+            chat_id: Target chat ID
+
+        Returns:
+            Invite link URL
+
+        Documentation:
+            https://core.telegram.org/bots/api#exportchatinvitelink
+        """
+        result = await self._request('exportChatInviteLink', {'chat_id': chat_id})
+        return result if isinstance(result, str) else result.get('invite_link', '')
+
+    async def set_chat_photo(
+            self,
+            chat_id: Union[int, str],
+            photo: bytes
+    ) -> bool:
+        """
+        Sets a new chat photo.
+
+        Args:
+            chat_id: Target chat ID
+            photo: Photo as bytes
+
+        Returns:
+            True on success
+
+        Documentation:
+            https://core.telegram.org/bots/api#setchatphoto
+        """
+        return await self._request('setChatPhoto', {'chat_id': chat_id}, {'photo': ('photo.jpg', photo, 'image/jpeg')})
+
     # ==================== Administrator Rights ====================
 
     async def set_my_default_administrator_rights(
@@ -2897,6 +3456,268 @@ class TelegramMethods:
             'title': title
         })
 
+    # ==================== API 10.0: Reaction Management ====================
+
+    async def delete_all_message_reactions(
+            self,
+            chat_id: Union[int, str],
+            message_id: int
+    ) -> bool:
+        """
+        Deletes all reactions from a message.
+        
+        Args:
+            chat_id: Target chat ID
+            message_id: Message ID
+            
+        Returns:
+            True on success
+            
+        Documentation:
+            https://core.telegram.org/bots/api#deleteallmessagereactions
+        """
+        data = {
+            'chat_id': chat_id,
+            'message_id': message_id
+        }
+        return await self._request('deleteAllMessageReactions', data)
+
+    async def delete_message_reaction(
+            self,
+            chat_id: Union[int, str],
+            message_id: int,
+            reaction: Optional[List[Dict[str, str]]] = None
+    ) -> bool:
+        """
+        Deletes a specific reaction from a message.
+        
+        Args:
+            chat_id: Target chat ID
+            message_id: Message ID
+            reaction: List of ReactionType dicts to remove (optional, removes all if None)
+            
+        Returns:
+            True on success
+            
+        Documentation:
+            https://core.telegram.org/bots/api#deletemessagereaction
+        """
+        data = {
+            'chat_id': chat_id,
+            'message_id': message_id
+        }
+        if reaction:
+            data['reaction'] = reaction
+        data = {k: v for k, v in data.items() if v is not None}
+        return await self._request('deleteMessageReaction', data)
+
+    # ==================== API 10.0: Live Photos ====================
+
+    async def send_live_photo(
+            self,
+            chat_id: Union[int, str],
+            live_photo: Union[str, bytes],
+            caption: Optional[str] = None,
+            parse_mode: Optional[str] = None,
+            caption_entities: Optional[List[Dict]] = None,
+            show_caption_above_media: bool = False,
+            disable_notification: bool = False,
+            reply_to_message_id: Optional[int] = None,
+            reply_markup: Optional[Dict] = None,
+            message_thread_id: Optional[int] = None,
+            reply_parameters: Optional[Dict] = None,
+            # API 10.2: Ephemeral Messages
+            receiver_user_id: Optional[int] = None,
+            callback_query_id: Optional[str] = None
+    ) -> Dict:
+        """
+        Sends a live photo (photo with a short video).
+        
+        Args:
+            chat_id: Target chat ID
+            live_photo: Live photo file_id, URL, or bytes
+            caption: Media caption
+            parse_mode: Parse mode for caption
+            caption_entities: List of MessageEntity objects
+            show_caption_above_media: Show caption above media
+            disable_notification: Send silently
+            reply_to_message_id: Reply to this message
+            reply_markup: Reply markup
+            message_thread_id: Thread ID for forum topics
+            reply_parameters: Reply parameters
+            
+        Returns:
+            Message object
+            
+        Documentation:
+            https://core.telegram.org/bots/api#sendlivephoto
+        """
+        data = {'chat_id': chat_id}
+
+        if isinstance(live_photo, str):
+            data['live_photo'] = live_photo
+            if caption:
+                data['caption'] = caption
+            if parse_mode:
+                data['parse_mode'] = parse_mode
+            if caption_entities:
+                data['caption_entities'] = caption_entities
+            if show_caption_above_media:
+                data['show_caption_above_media'] = show_caption_above_media
+            if disable_notification:
+                data['disable_notification'] = disable_notification
+            if reply_to_message_id:
+                data['reply_to_message_id'] = reply_to_message_id
+            if reply_markup:
+                data['reply_markup'] = _convert_markup(reply_markup)
+            if message_thread_id:
+                data['message_thread_id'] = message_thread_id
+            if reply_parameters:
+                data['reply_parameters'] = reply_parameters
+            if receiver_user_id is not None:
+                data['receiver_user_id'] = receiver_user_id
+            if callback_query_id is not None:
+                data['callback_query_id'] = callback_query_id
+            return await self._request('sendLivePhoto', data)
+        else:
+            files = {'live_photo': ('live_photo.jpg', live_photo, 'image/jpeg')}
+            if caption:
+                data['caption'] = caption
+            if parse_mode:
+                data['parse_mode'] = parse_mode
+            if caption_entities:
+                data['caption_entities'] = json.dumps(caption_entities)
+            if show_caption_above_media:
+                data['show_caption_above_media'] = str(show_caption_above_media)
+            if disable_notification:
+                data['disable_notification'] = str(disable_notification)
+            if reply_to_message_id:
+                data['reply_to_message_id'] = str(reply_to_message_id)
+            if reply_markup:
+                data['reply_markup'] = json.dumps(_convert_markup(reply_markup))
+            if message_thread_id:
+                data['message_thread_id'] = str(message_thread_id)
+            if reply_parameters:
+                data['reply_parameters'] = json.dumps(reply_parameters)
+            if receiver_user_id is not None:
+                data['receiver_user_id'] = str(receiver_user_id)
+            if callback_query_id is not None:
+                data['callback_query_id'] = callback_query_id
+            return await self._request('sendLivePhoto', data, files)
+
+    # ==================== API 10.0: Guest Mode ====================
+
+    async def answer_guest_query(
+            self,
+            guest_query_id: str,
+            text: Optional[str] = None,
+            parse_mode: Optional[str] = None,
+            entities: Optional[List[Dict]] = None,
+            reply_markup: Optional[Dict] = None
+    ) -> Dict:
+        """
+        Answers a guest query, allowing bots to reply to messages in chats they are not members of.
+        
+        Args:
+            guest_query_id: Guest query ID from the message
+            text: Reply text
+            parse_mode: Parse mode for text
+            entities: List of MessageEntity objects
+            reply_markup: Reply markup
+            
+        Returns:
+            SentGuestMessage object
+            
+        Documentation:
+            https://core.telegram.org/bots/api#answerguestquery
+        """
+        data = {
+            'guest_query_id': guest_query_id,
+            'text': text,
+            'parse_mode': parse_mode,
+            'entities': entities,
+            'reply_markup': _convert_markup(reply_markup)
+        }
+        data = {k: v for k, v in data.items() if v is not None}
+        return await self._request('answerGuestQuery', data)
+
+    # ==================== API 10.0: Bot Access Settings ====================
+
+    async def get_managed_bot_access_settings(
+            self,
+            managed_bot_id: str
+    ) -> Dict:
+        """
+        Gets access settings of a managed bot.
+        
+        Args:
+            managed_bot_id: Unique identifier of the managed bot
+            
+        Returns:
+            BotAccessSettings object
+            
+        Documentation:
+            https://core.telegram.org/bots/api#getmanagedbotaccesssettings
+        """
+        return await self._request('getManagedBotAccessSettings', {'managed_bot_id': managed_bot_id})
+
+    async def set_managed_bot_access_settings(
+            self,
+            managed_bot_id: str,
+            settings: Dict[str, Any]
+    ) -> bool:
+        """
+        Sets access settings of a managed bot.
+        
+        Args:
+            managed_bot_id: Unique identifier of the managed bot
+            settings: BotAccessSettings object or dict
+            
+        Returns:
+            True on success
+            
+        Documentation:
+            https://core.telegram.org/bots/api#setmanagedbotaccesssettings
+        """
+        if hasattr(settings, 'to_dict'):
+            settings = settings.to_dict()
+        data = {
+            'managed_bot_id': managed_bot_id,
+            'settings': settings
+        }
+        return await self._request('setManagedBotAccessSettings', data)
+
+    # ==================== API 10.0: User Personal Chat Messages ====================
+
+    async def get_user_personal_chat_messages(
+            self,
+            user_id: int,
+            offset: Optional[int] = None,
+            limit: Optional[int] = None
+    ) -> List[Dict]:
+        """
+        Gets messages from the user's personal chat with the bot.
+        
+        Args:
+            user_id: User ID
+            offset: Identifier of the first message to be returned
+            limit: Limits the number of messages to be retrieved (1-100)
+            
+        Returns:
+            List of Message objects
+            
+        Documentation:
+            https://core.telegram.org/bots/api#getuserpersonalchatmessages
+        """
+        data = {'user_id': user_id}
+        if offset:
+            data['offset'] = offset
+        if limit:
+            data['limit'] = limit
+        return await self._request('getUserPersonalChatMessages', data)
+
+    # ==================== Sticker Sets ====================
+
     async def set_sticker_set_emoji_sticker_format(
             self,
             name: str,
@@ -2919,3 +3740,326 @@ class TelegramMethods:
             'name': name,
             'emoji_sticker_format': emoji_sticker_format
         })
+
+    # ==================== API 10.1: Rich Messages ====================
+
+    async def send_rich_message(
+            self,
+            chat_id: Union[int, str],
+            rich_message: Union[Dict, Any],
+            disable_notification: bool = False,
+            reply_to_message_id: Optional[int] = None,
+            reply_markup: Optional[Dict] = None,
+            message_thread_id: Optional[int] = None,
+            reply_parameters: Optional[Dict] = None
+    ) -> Dict:
+        """
+        Sends a rich formatted message (API 10.1).
+
+        Args:
+            chat_id: Target chat ID or username
+            rich_message: InputRichMessage object or dict
+            disable_notification: Send silently
+            reply_to_message_id: Reply to this message
+            reply_markup: Reply markup
+            message_thread_id: Thread ID for forum topics
+            reply_parameters: Reply parameters
+
+        Returns:
+            Message object
+
+        Documentation:
+            https://core.telegram.org/bots/api#sendrichmessage
+        """
+        data = {
+            'chat_id': chat_id,
+            'rich_message': rich_message.to_dict() if hasattr(rich_message, 'to_dict') else rich_message,
+            'disable_notification': disable_notification
+        }
+        if reply_to_message_id is not None:
+            data['reply_to_message_id'] = reply_to_message_id
+        if reply_markup:
+            data['reply_markup'] = _convert_markup(reply_markup)
+        if message_thread_id:
+            data['message_thread_id'] = message_thread_id
+        if reply_parameters:
+            data['reply_parameters'] = reply_parameters
+        data = {k: v for k, v in data.items() if v is not None}
+        return await self._request('sendRichMessage', data)
+
+    async def send_rich_message_draft(
+            self,
+            chat_id: Union[int, str],
+            rich_message: Union[Dict, Any],
+            draft_id: int
+    ) -> bool:
+        """
+        Sends a partial rich message draft, allowing streaming (API 10.1).
+
+        Args:
+            chat_id: Target chat ID or username
+            rich_message: InputRichMessage object or dict (partial)
+            draft_id: Unique draft identifier (same ID = same message)
+
+        Returns:
+            True on success
+
+        Documentation:
+            https://core.telegram.org/bots/api#sendrichmessagedraft
+        """
+        data = {
+            'chat_id': chat_id,
+            'rich_message': rich_message.to_dict() if hasattr(rich_message, 'to_dict') else rich_message,
+            'draft_id': draft_id
+        }
+        data = {k: v for k, v in data.items() if v is not None}
+        return await self._request('sendRichMessageDraft', data)
+
+    # ==================== API 10.1: Join Request Queries ====================
+
+    async def answer_chat_join_request_query(
+            self,
+            query_id: str,
+            text: Optional[str] = None,
+            parse_mode: Optional[str] = None,
+            entities: Optional[List[Dict]] = None,
+            reply_markup: Optional[Dict] = None
+    ) -> Dict:
+        """
+        Answers a chat join request query (API 10.1).
+
+        Args:
+            query_id: Query ID from the chat join request
+            text: Reply text
+            parse_mode: Parse mode for text
+            entities: List of MessageEntity objects
+            reply_markup: Reply markup
+
+        Returns:
+            SentChatJoinRequestQueryResult object
+
+        Documentation:
+            https://core.telegram.org/bots/api#answerchatjoinrequestquery
+        """
+        data = {
+            'query_id': query_id,
+            'text': text,
+            'parse_mode': parse_mode,
+            'entities': entities,
+            'reply_markup': _convert_markup(reply_markup)
+        }
+        data = {k: v for k, v in data.items() if v is not None}
+        return await self._request('answerChatJoinRequestQuery', data)
+
+    async def send_chat_join_request_web_app(
+            self,
+            chat_id: Union[int, str],
+            web_app_url: str,
+            title: Optional[str] = None,
+            user_id: Optional[int] = None
+    ) -> Dict:
+        """
+        Sends a Web App to a user who requested to join a chat (API 10.1).
+
+        Args:
+            chat_id: Target chat ID
+            web_app_url: Web App URL
+            title: Button title
+            user_id: User ID to send the Web App to
+
+        Returns:
+            SentChatJoinRequestWebAppResult object
+
+        Documentation:
+            https://core.telegram.org/bots/api#sendchatjoinrequestwebapp
+        """
+        data = {
+            'chat_id': chat_id,
+            'web_app_url': web_app_url
+        }
+        if title:
+            data['title'] = title
+        if user_id is not None:
+            data['user_id'] = user_id
+        data = {k: v for k, v in data.items() if k != 'title' or v is not None}
+        # Filter properly
+        data = {k: v for k, v in data.items() if v is not None}
+        return await self._request('sendChatJoinRequestWebApp', data)
+
+    # ==================== API 10.2: Ephemeral Messages ====================
+
+    async def edit_ephemeral_message_text(
+            self,
+            chat_id: Union[int, str],
+            receiver_user_id: int,
+            ephemeral_message_id: int,
+            text: str,
+            parse_mode: Optional[str] = None,
+            entities: Optional[List[Dict]] = None,
+            link_preview_options: Optional[Dict] = None,
+            reply_markup: Optional[Dict] = None
+    ) -> bool:
+        """
+        Edits text of an ephemeral message (API 10.2).
+
+        Args:
+            chat_id: Target chat ID
+            receiver_user_id: User who receives the ephemeral message
+            ephemeral_message_id: Unique identifier of the ephemeral message
+            text: New text
+            parse_mode: Parse mode for text
+            entities: List of MessageEntity objects
+            link_preview_options: Link preview options
+            reply_markup: Reply markup
+
+        Returns:
+            True on success
+
+        Documentation:
+            https://core.telegram.org/bots/api#editephemeralmessagetext
+        """
+        data = {
+            'chat_id': chat_id,
+            'receiver_user_id': receiver_user_id,
+            'ephemeral_message_id': ephemeral_message_id,
+            'text': text,
+            'parse_mode': parse_mode,
+            'entities': entities,
+            'link_preview_options': link_preview_options,
+            'reply_markup': _convert_markup(reply_markup)
+        }
+        data = {k: v for k, v in data.items() if v is not None}
+        return await self._request('editEphemeralMessageText', data)
+
+    async def edit_ephemeral_message_media(
+            self,
+            chat_id: Union[int, str],
+            receiver_user_id: int,
+            ephemeral_message_id: int,
+            media: Union[Dict, Any],
+            reply_markup: Optional[Dict] = None
+    ) -> bool:
+        """
+        Edits media of an ephemeral message (API 10.2).
+
+        Args:
+            chat_id: Target chat ID
+            receiver_user_id: User who receives the ephemeral message
+            ephemeral_message_id: Unique identifier of the ephemeral message
+            media: InputMedia object or dict (a new file can't be uploaded)
+            reply_markup: Reply markup
+
+        Returns:
+            True on success
+
+        Documentation:
+            https://core.telegram.org/bots/api#editephemeralmessagemedia
+        """
+        data = {
+            'chat_id': chat_id,
+            'receiver_user_id': receiver_user_id,
+            'ephemeral_message_id': ephemeral_message_id,
+            'media': media.to_dict() if hasattr(media, 'to_dict') else media,
+            'reply_markup': _convert_markup(reply_markup)
+        }
+        data = {k: v for k, v in data.items() if v is not None}
+        return await self._request('editEphemeralMessageMedia', data)
+
+    async def edit_ephemeral_message_caption(
+            self,
+            chat_id: Union[int, str],
+            receiver_user_id: int,
+            ephemeral_message_id: int,
+            caption: Optional[str] = None,
+            parse_mode: Optional[str] = None,
+            caption_entities: Optional[List[Dict]] = None,
+            reply_markup: Optional[Dict] = None
+    ) -> bool:
+        """
+        Edits caption of an ephemeral message (API 10.2).
+
+        Args:
+            chat_id: Target chat ID
+            receiver_user_id: User who receives the ephemeral message
+            ephemeral_message_id: Unique identifier of the ephemeral message
+            caption: New caption
+            parse_mode: Parse mode for caption
+            caption_entities: List of MessageEntity objects
+            reply_markup: Reply markup
+
+        Returns:
+            True on success
+
+        Documentation:
+            https://core.telegram.org/bots/api#editephemeralmessagecaption
+        """
+        data = {
+            'chat_id': chat_id,
+            'receiver_user_id': receiver_user_id,
+            'ephemeral_message_id': ephemeral_message_id,
+            'caption': caption,
+            'parse_mode': parse_mode,
+            'caption_entities': caption_entities,
+            'reply_markup': _convert_markup(reply_markup)
+        }
+        data = {k: v for k, v in data.items() if v is not None}
+        return await self._request('editEphemeralMessageCaption', data)
+
+    async def edit_ephemeral_message_reply_markup(
+            self,
+            chat_id: Union[int, str],
+            receiver_user_id: int,
+            ephemeral_message_id: int,
+            reply_markup: Optional[Dict] = None
+    ) -> bool:
+        """
+        Edits reply markup of an ephemeral message (API 10.2).
+
+        Args:
+            chat_id: Target chat ID
+            receiver_user_id: User who receives the ephemeral message
+            ephemeral_message_id: Unique identifier of the ephemeral message
+            reply_markup: Reply markup
+
+        Returns:
+            True on success
+
+        Documentation:
+            https://core.telegram.org/bots/api#editephemeralmessagereplymarkup
+        """
+        data = {
+            'chat_id': chat_id,
+            'receiver_user_id': receiver_user_id,
+            'ephemeral_message_id': ephemeral_message_id,
+            'reply_markup': _convert_markup(reply_markup)
+        }
+        data = {k: v for k, v in data.items() if v is not None}
+        return await self._request('editEphemeralMessageReplyMarkup', data)
+
+    async def delete_ephemeral_message(
+            self,
+            chat_id: Union[int, str],
+            receiver_user_id: int,
+            ephemeral_message_id: int
+    ) -> bool:
+        """
+        Deletes an ephemeral message (API 10.2).
+
+        Args:
+            chat_id: Target chat ID
+            receiver_user_id: User who receives the ephemeral message
+            ephemeral_message_id: Unique identifier of the ephemeral message
+
+        Returns:
+            True on success
+
+        Documentation:
+            https://core.telegram.org/bots/api#deleteephemeralmessage
+        """
+        data = {
+            'chat_id': chat_id,
+            'receiver_user_id': receiver_user_id,
+            'ephemeral_message_id': ephemeral_message_id
+        }
+        data = {k: v for k, v in data.items() if v is not None}
+        return await self._request('deleteEphemeralMessage', data)

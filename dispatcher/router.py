@@ -28,6 +28,13 @@ class Router:
             'my_chat_member': [],
             'chat_member': [],
             'chat_join_request': [],
+            'message_reaction': [],
+            'message_reaction_count': [],
+            'chat_boost': [],
+            'removed_chat_boost': [],
+            'business_connection': [],
+            'business_messages_deleted': [],
+            'subscription': [],
         }
         self.sub_routers: List['Router'] = []
         # Router-level middleware can be added here in the future
@@ -72,7 +79,6 @@ class Router:
     def command(self, command: str):
         """Decorator for command handlers (e.g. /start)"""
         def decorator(func: Callable):
-            # Commands are specialized message handlers
             async def command_filter(message: Message) -> bool:
                 if not message.text:
                     return False
@@ -87,6 +93,51 @@ class Router:
             })
             return func
         return decorator
+
+    def _collect_decorator_handlers(self, func: Callable):
+        """Collect handlers defined via @command, @on_message, @role_required decorators"""
+        cmd = getattr(func, '__command__', None)
+        if cmd:
+            async def cmd_filter(message: Message) -> bool:
+                if not message.text:
+                    return False
+                parts = message.text.split()
+                if not parts:
+                    return False
+                return parts[0][1:].lower() == cmd.lower()
+            role = getattr(func, '__required_role__', None)
+            filters = (cmd_filter,)
+            if role:
+                async def role_filter(message: Message) -> bool:
+                    return True
+                filters = (cmd_filter, role_filter)
+            self.handlers['message'].append({
+                'func': func,
+                'filters': filters
+            })
+            return True
+
+        on_msg = getattr(func, '__on_message__', None)
+        if on_msg:
+            filter_data = getattr(func, '__filter__', {})
+            filters_list = []
+            tc = filter_data.get('text_contains')
+            if tc:
+                async def tc_filter(message: Message) -> bool:
+                    return message.text and tc in message.text
+                filters_list.append(tc_filter)
+            fu = filter_data.get('from_user')
+            if fu:
+                async def fu_filter(message: Message) -> bool:
+                    return message.from_user and message.from_user.id == fu
+                filters_list.append(fu_filter)
+            self.handlers['message'].append({
+                'func': func,
+                'filters': tuple(filters_list)
+            })
+            return True
+
+        return False
 
     def include_router(self, router: 'Router'):
         """Include a sub-router"""
@@ -200,6 +251,125 @@ class Router:
             return func
         return decorator
 
+    def message_reaction(self, *filters, priority: int = 0):
+        """
+        Decorator for message reaction handlers.
+
+        Args:
+            *filters: Filter functions
+            priority: Handler priority (higher = executed first, default 0)
+        """
+        def decorator(func: Callable):
+            self.handlers['message_reaction'].append({
+                'func': func,
+                'filters': filters,
+                'priority': priority
+            })
+            return func
+        return decorator
+
+    def message_reaction_count(self, *filters, priority: int = 0):
+        """
+        Decorator for message reaction count handlers.
+
+        Args:
+            *filters: Filter functions
+            priority: Handler priority (higher = executed first, default 0)
+        """
+        def decorator(func: Callable):
+            self.handlers['message_reaction_count'].append({
+                'func': func,
+                'filters': filters,
+                'priority': priority
+            })
+            return func
+        return decorator
+
+    def chat_boost(self, *filters, priority: int = 0):
+        """
+        Decorator for chat boost handlers.
+
+        Args:
+            *filters: Filter functions
+            priority: Handler priority (higher = executed first, default 0)
+        """
+        def decorator(func: Callable):
+            self.handlers['chat_boost'].append({
+                'func': func,
+                'filters': filters,
+                'priority': priority
+            })
+            return func
+        return decorator
+
+    def removed_chat_boost(self, *filters, priority: int = 0):
+        """
+        Decorator for removed chat boost handlers.
+
+        Args:
+            *filters: Filter functions
+            priority: Handler priority (higher = executed first, default 0)
+        """
+        def decorator(func: Callable):
+            self.handlers['removed_chat_boost'].append({
+                'func': func,
+                'filters': filters,
+                'priority': priority
+            })
+            return func
+        return decorator
+
+    def business_connection(self, *filters, priority: int = 0):
+        """
+        Decorator for business connection handlers.
+
+        Args:
+            *filters: Filter functions
+            priority: Handler priority (higher = executed first, default 0)
+        """
+        def decorator(func: Callable):
+            self.handlers['business_connection'].append({
+                'func': func,
+                'filters': filters,
+                'priority': priority
+            })
+            return func
+        return decorator
+
+    def business_messages_deleted(self, *filters, priority: int = 0):
+        """
+        Decorator for business messages deleted handlers.
+
+        Args:
+            *filters: Filter functions
+            priority: Handler priority (higher = executed first, default 0)
+        """
+        def decorator(func: Callable):
+            self.handlers['business_messages_deleted'].append({
+                'func': func,
+                'filters': filters,
+                'priority': priority
+            })
+            return func
+        return decorator
+
+    def subscription(self, *filters, priority: int = 0):
+        """
+        Decorator for payment subscription update handlers (API 10.2).
+
+        Args:
+            *filters: Filter functions
+            priority: Handler priority (higher = executed first, default 0)
+        """
+        def decorator(func: Callable):
+            self.handlers['subscription'].append({
+                'func': func,
+                'filters': filters,
+                'priority': priority
+            })
+            return func
+        return decorator
+
     async def _check_filters(self, filters: tuple, event: Any, ctx: Context) -> bool:
         """Check if the event passes all filters"""
         current_state = await ctx.fsm.get_state() if ctx.fsm else None
@@ -276,7 +446,27 @@ class Router:
         elif update.chat_join_request:
             update_type = 'chat_join_request'
             event = update.chat_join_request
-        # ... other types can be added here
+        elif update.message_reaction:
+            update_type = 'message_reaction'
+            event = update.message_reaction
+        elif update.message_reaction_count:
+            update_type = 'message_reaction_count'
+            event = update.message_reaction_count
+        elif update.chat_boost:
+            update_type = 'chat_boost'
+            event = update.chat_boost
+        elif update.removed_chat_boost:
+            update_type = 'removed_chat_boost'
+            event = update.removed_chat_boost
+        elif update.business_connection:
+            update_type = 'business_connection'
+            event = update.business_connection
+        elif update.business_messages_deleted:
+            update_type = 'business_messages_deleted'
+            event = update.business_messages_deleted
+        elif update.subscription:
+            update_type = 'subscription'
+            event = update.subscription
 
         if not update_type or update_type not in self.handlers:
             # Try sub-routers even if we don't recognize the type locally

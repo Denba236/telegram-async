@@ -1,6 +1,6 @@
 # filters/base.py
 """
-System filtrów dla telegram_async z obsługą operatorów logicznych
+Filter system for telegram_async with logical operator support
 """
 from abc import ABC, abstractmethod
 from typing import Any, Union, Optional, Callable, List
@@ -10,32 +10,32 @@ from ..telegram_types import Message, CallbackQuery, InlineQuery, Update
 
 class Filter(ABC):
     """
-    Bazowa klasa dla filtrów z obsługą operatorów logicznych
+    Base class for filters with logical operator support
 
-    Przykład:
+    Example:
         class IsPrivate(Filter):
             async def __call__(self, message: Message) -> bool:
                 return message.chat.type == "private"
 
-        # Łączenie filtrów
+        # Combining filters
         filter = Command("start") & IsPrivate()
     """
 
     @abstractmethod
     async def __call__(self, obj: Any) -> bool:
-        """Sprawdza czy obiekt przechodzi przez filtr"""
+        """Check if object passes the filter"""
         pass
 
     def __and__(self, other: 'Filter') -> 'AndFilter':
-        """Operator AND (&)"""
+        """AND operator (&)"""
         return AndFilter(self, other)
 
     def __or__(self, other: 'Filter') -> 'OrFilter':
-        """Operator OR (|)"""
+        """OR operator (|)"""
         return OrFilter(self, other)
 
     def __invert__(self) -> 'NotFilter':
-        """Operator NOT (~)"""
+        """NOT operator (~)"""
         return NotFilter(self)
 
     def __repr__(self) -> str:
@@ -43,7 +43,7 @@ class Filter(ABC):
 
 
 class AndFilter(Filter):
-    """Filtr logiczny AND - wszystkie filtry muszą być spełnione"""
+    """Logical AND filter - all filters must pass"""
 
     def __init__(self, *filters: Filter):
         self.filters = filters
@@ -59,7 +59,7 @@ class AndFilter(Filter):
 
 
 class OrFilter(Filter):
-    """Filtr logiczny OR - przynajmniej jeden filtr musi być spełniony"""
+    """Logical OR filter - at least one filter must pass"""
 
     def __init__(self, *filters: Filter):
         self.filters = filters
@@ -75,7 +75,7 @@ class OrFilter(Filter):
 
 
 class NotFilter(Filter):
-    """Filtr logiczny NOT - negacja filtru"""
+    """Logical NOT filter - inverts filter result"""
 
     def __init__(self, filter_: Filter):
         self.filter = filter_
@@ -87,10 +87,10 @@ class NotFilter(Filter):
         return f"<NOT {self.filter}>"
 
 
-# Filtry dla wiadomości
+# Message filters
 
 class Command(Filter):
-    """Filtr komend (np. /start, /help)"""
+    """Command filter (e.g. /start, /help)"""
 
     def __init__(
             self,
@@ -100,9 +100,9 @@ class Command(Filter):
     ):
         """
         Args:
-            name: Nazwa komendy lub lista nazw
-            prefixes: Prefiksy komend (domyślnie "/")
-            ignore_case: Czy ignorować wielkość liter
+            name: Command name or list of names
+            prefixes: Command prefixes (default "/")
+            ignore_case: Whether to ignore case
         """
         self.names = [name] if isinstance(name, str) else name
         self.prefixes = prefixes
@@ -116,15 +116,12 @@ class Command(Filter):
         if not text:
             return False
 
-        # Sprawdź prefiks
         if not text[0] in self.prefixes:
             return False
 
-        # Wyciągnij komendę
         cmd_parts = text.split()
-        cmd = cmd_parts[0][1:]  # Usuń prefiks
+        cmd = cmd_parts[0][1:]
 
-        # Usuń @username jeśli jest
         if '@' in cmd:
             cmd = cmd.split('@')[0]
 
@@ -138,7 +135,7 @@ class Command(Filter):
 
 
 class Text(Filter):
-    """Filtr dla tekstu wiadomości"""
+    """Filter for message text"""
 
     def __init__(
             self,
@@ -151,12 +148,12 @@ class Text(Filter):
     ):
         """
         Args:
-            text: Tekst lub funkcja sprawdzająca
-            ignore_case: Czy ignorować wielkość liter
-            contains: Czy tekst ma zawierać (a nie być równy)
-            startswith: Czy tekst zaczyna się od
-            endswith: Czy tekst kończy się na
-            regex: Wyrażenie regularne
+            text: Text or checking function
+            ignore_case: Whether to ignore case
+            contains: Whether text should contain (not equal)
+            startswith: Whether text starts with
+            endswith: Whether text ends with
+            regex: Regular expression
         """
         self.text = text
         self.ignore_case = ignore_case
@@ -199,35 +196,35 @@ class Text(Filter):
 
 
 class IsPrivate(Filter):
-    """Filtr dla czatów prywatnych"""
+    """Filter for private chats"""
 
     async def __call__(self, message: Message) -> bool:
         return message and message.chat.type == "private"
 
 
 class IsGroup(Filter):
-    """Filtr dla grup"""
+    """Filter for groups"""
 
     async def __call__(self, message: Message) -> bool:
         return message and message.chat.type in ["group", "supergroup"]
 
 
 class IsChannel(Filter):
-    """Filtr dla kanałów"""
+    """Filter for channels"""
 
     async def __call__(self, message: Message) -> bool:
         return message and message.chat.type == "channel"
 
 
 class IsReply(Filter):
-    """Filtr dla wiadomości będących odpowiedziami"""
+    """Filter for messages that are replies"""
 
     async def __call__(self, message: Message) -> bool:
         return message and message.reply_to_message is not None
 
 
 class HasMedia(Filter):
-    """Filtr dla wiadomości z mediami"""
+    """Filter for messages with media"""
 
     async def __call__(self, message: Message) -> bool:
         if not message:
@@ -244,21 +241,21 @@ class HasMedia(Filter):
 
 
 class HasPhoto(Filter):
-    """Filtr dla wiadomości ze zdjęciami"""
+    """Filter for messages with photos"""
 
     async def __call__(self, message: Message) -> bool:
         return message and bool(message.photo)
 
 
 class HasDocument(Filter):
-    """Filtr dla wiadomości z dokumentami"""
+    """Filter for messages with documents"""
 
     async def __call__(self, message: Message) -> bool:
         return message and bool(message.document)
 
 
 class FromUser(Filter):
-    """Filtr dla konkretnego użytkownika"""
+    """Filter for specific user"""
 
     def __init__(self, user_id: Union[int, List[int]]):
         self.user_ids = [user_id] if isinstance(user_id, int) else user_id
@@ -274,7 +271,7 @@ class FromUser(Filter):
 
 
 class FromChat(Filter):
-    """Filtr dla konkretnego czatu"""
+    """Filter for specific chat"""
 
     def __init__(self, chat_id: Union[int, List[int]]):
         self.chat_ids = [chat_id] if isinstance(chat_id, int) else chat_id
@@ -289,10 +286,10 @@ class FromChat(Filter):
         return chat_id in self.chat_ids if chat_id else False
 
 
-# Filtry dla callback query
+# Callback query filters
 
 class CallbackData(Filter):
-    """Filtr dla danych callback query"""
+    """Filter for callback query data"""
 
     def __init__(
             self,
@@ -302,9 +299,9 @@ class CallbackData(Filter):
     ):
         """
         Args:
-            data: Oczekiwana wartość data lub funkcja
-            contains: Czy data ma zawierać (a nie być równa)
-            regex: Wyrażenie regularne
+            data: Expected data value or function
+            contains: Whether data should contain (not equal)
+            regex: Regular expression
         """
         self.data = data
         self.contains = contains
@@ -329,7 +326,7 @@ class CallbackData(Filter):
 
 
 class CallbackMessage(Filter):
-    """Filtr dla wiadomości w callback query"""
+    """Filter for message in callback query"""
 
     def __init__(self, message_filter: Filter):
         self.message_filter = message_filter
@@ -340,10 +337,10 @@ class CallbackMessage(Filter):
         return await self.message_filter(callback.message)
 
 
-# Filtry dla inline query
+# Inline query filters
 
 class InlineQuery(Filter):
-    """Filtr dla zapytań inline"""
+    """Filter for inline queries"""
 
     def __init__(
             self,
@@ -370,28 +367,27 @@ class InlineQuery(Filter):
         return True
 
 
-# Filtry dla stanów
+# State filters
 
 class State(Filter):
-    """Filtr dla stanów FSM"""
+    """Filter for FSM states"""
 
     def __init__(self, state: Optional[str] = None):
         """
         Args:
-            state: Oczekiwany stan (None oznacza dowolny stan)
+            state: Expected state (None means any state)
         """
         self.state = state
-        self._state_filter = state  # Dla kompatybilności z dispatcher.py
+        self._state_filter = state
 
     async def __call__(self, obj: Any) -> bool:
-        # Ten filtr jest obsługiwany przez dispatcher
         return True
 
 
-# Filtry kombinowane
+# Combined filters
 
 class AnyFilter(Filter):
-    """Filtr akceptujący jeśli którykolwiek z filtrów przejdzie (alias OR)"""
+    """Filter accepting if any filter passes (alias OR)"""
 
     def __init__(self, *filters: Filter):
         self.filters = filters
@@ -404,7 +400,7 @@ class AnyFilter(Filter):
 
 
 class AllFilter(Filter):
-    """Filtr akceptujący jeśli wszystkie filtry przejdą (alias AND)"""
+    """Filter accepting if all filters pass (alias AND)"""
 
     def __init__(self, *filters: Filter):
         self.filters = filters
@@ -416,10 +412,10 @@ class AllFilter(Filter):
         return True
 
 
-# Funkcje pomocnicze do tworzenia filtrów
+# Helper functions for creating filters
 
 def command(name: Union[str, List[str]]) -> Command:
-    """Pomocnik do tworzenia filtra Command"""
+    """Helper to create a Command filter"""
     return Command(name)
 
 
@@ -429,7 +425,7 @@ def text(
         regex: Optional[str] = None,
         ignore_case: bool = True
 ) -> Text:
-    """Pomocnik do tworzenia filtra Text"""
+    """Helper to create a Text filter"""
     if regex:
         return Text(regex=regex, ignore_case=ignore_case)
     if pattern:
@@ -442,7 +438,7 @@ def callback_data(
         regex: Optional[str] = None,
         contains: bool = False
 ) -> CallbackData:
-    """Pomocnik do tworzenia filtra CallbackData"""
+    """Helper to create a CallbackData filter"""
     if regex:
         return CallbackData(regex=regex)
     if data:
@@ -451,16 +447,16 @@ def callback_data(
 
 
 def from_user(user_id: int) -> FromUser:
-    """Pomocnik do tworzenia filtra FromUser"""
+    """Helper to create a FromUser filter"""
     return FromUser(user_id)
 
 
 def from_chat(chat_id: int) -> FromChat:
-    """Pomocnik do tworzenia filtra FromChat"""
+    """Helper to create a FromChat filter"""
     return FromChat(chat_id)
 
 
-# Predefiniowane filtry
+# Predefined filters
 is_private = IsPrivate()
 is_group = IsGroup()
 is_channel = IsChannel()
