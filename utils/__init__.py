@@ -11,6 +11,11 @@ from .metrics import BotMetrics, Metric, MetricType
 from .broadcast import BroadcastManager, BroadcastResult
 from .auto_delete import AutoDeleteManager
 from .testing import MockBot, MockContext, run_handler_test
+from .webapp import validate_webapp_data, parse_webapp_data, get_webapp_user
+from .media_group import (
+    InputMedia, InputMediaPhoto, InputMediaVideo, InputMediaAudio,
+    InputMediaDocument, send_media_group,
+)
 
 __all__ = [
     "parse_command", "split_text", "escape_markdown", "build_menu",
@@ -25,5 +30,8 @@ __all__ = [
     "BotMetrics", "Metric", "MetricType",
     "BroadcastManager", "BroadcastResult",
     "AutoDeleteManager",
-    "MockBot", "MockContext", "run_handler_test"
+    "MockBot", "MockContext", "run_handler_test",
+    "validate_webapp_data", "parse_webapp_data", "get_webapp_user",
+    "InputMedia", "InputMediaPhoto", "InputMediaVideo", "InputMediaAudio",
+    "InputMediaDocument", "send_media_group",
 ]
